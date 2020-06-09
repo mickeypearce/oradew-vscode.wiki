@@ -4,7 +4,7 @@
 
 - First add new schema user to "users" property in `dbconfig.json`...
 
-* Then you can run `create` command (`Oradew: Create Source from DB`) which creates files from DB objects for all users in your project, including the newly added schema, but at the same time it will overwrite also the existing schema object. Maybe you don't like that...
+* Then you can run `create` command (`Oradew: Create Source from DB`) which creates files from all DB objects for all users in your project, including the newly added schema, but at the same time it will overwrite also the existing schema objects. Maybe you don't like that...
 
 * You can be more specific with `--file` parameter. For example, to add only objects from HR schema, run from CLI:
 
@@ -12,4 +12,71 @@
 > oradew create --file ./src/HR/*
 ```
 
-The `--file` parameter can be a file path or a glob. If not specified `"source.input"` value is used from `dbconfig.json` (`"./src/**/*.sql"` by default).
+The `--file` parameter can be a file path or a [glob](https://gulpjs.com/docs/en/getting-started/explaining-globs/). If not
+specified `"source.input"` value is used from `dbconfig.json` (`"./src/**/*.sql"` by default).
+
+### 2. How to make a deployment script from files changed by specific commit(s)?
+
+- You can manually edit `"package.input"` configuration (`dbconfig.json`), add file paths (globs) that you wish to include and then run `package` command (`Oradew: Package`) to create a deployment script from those files.
+
+- But there is an easier way with `--commit` paramater that populates input configuration array automatically. For example, to extract changed `.sql` files from `./src` or `./scripts` directory affected by two commits (specified by hash ID), run from CLI:
+
+```bash
+> oradew package --commit 4d78419c0d10fee38fd7d --commit 9838df36f699d6c8108fe8
+```
+
+You can manually edit `"package.input"` afterwards, if you wish to re-order paths, etc and run `package` command again to get the desired output script.
+
+### 3. How to customize commands?
+
+- You can customize commands by configuring `oradew` tasks. First run VS Code command `Tasks: Configure Task` and choose `oradew` task to configure. For example, select: `oradew: import--object`, it will create a new entry in `tasks.json` with default task-command parameters.
+
+- You shoult edit parameters to suit your needs, but first rename `label` property to a new task name. For example, you can replace `${selectedText}` substitution variable to make an input prompt dialog. See: [Tasks: Input variables](https://code.visualstudio.com/docs/editor/variables-reference#_input-variables)
+
+```json
+"tasks": [
+  {
+    "type": "oradew",
+    "name": "import--object",
+    "params": [
+      "import",
+      "--env",
+      "${command:oradew.getEnvironment}",
+      "--object",
+      "${input:objectName}",
+      "--user",
+      "${command:oradew.getUser}",
+      "--file",
+      "${file}"
+    ],
+    "problemMatcher": ["$oracle-plsql"],
+    "label": "oradew: import object from Input prompt"
+  }
+],
+"inputs": [
+    {
+      "type": "promptString",
+      "id": "objectName",
+      "description": "Object name to import.",
+      "default": ""
+    }
+  ]
+```
+
+- Run newly created task with `Tasks: Run task` and then type task label: `oradew: import object from Input prompt`.
+
+### 4. How to customize Source structure?
+
+Use `source.pattern` confuguration to define a different source structure. Let's say we need only packages, functions, procedures and views in our project. `{schema-name}` variable can be ommited from path patterns as we will have a single-schema project. We group objects into 3 directories: `packages`, `views` and `procedures`, in this example:
+
+```json
+"source.pattern": {
+    "packageSpec": "./src/packages/{object-name}-spec.sql",
+    "packageBody": "./src/packages/{object-name}-body.sql",
+    "view": "./src/views/{object-name}.sql",
+    "function": "./src/procedures/{object-name}-func.sql",
+    "procedure": "./src/procedures/{object-name}-proc.sql"
+  }
+```
+
+This pattern is then used as a "filePath-to-DBObject" mapping by `oradew` commands (`create`, `import` and `compile`, etc.).
