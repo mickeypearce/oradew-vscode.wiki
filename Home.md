@@ -24,7 +24,7 @@ The `--file` parameter is actually a [glob](https://gulpjs.com/docs/en/getting-s
 > oradew package --commit 4d78419c0d10fee38fd7d --commit 9838df36f699d6c8108fe8
 ```
 
-You can manually edit `"package.input"` afterwards, if you wish to reorder or add aditional paths, and then run `package` command again to get the desired output script.
+You can manually edit `"package.input"` afterwards, if you wish to reorder or add additional paths, and then run `package` command again to get the desired output script.
 
 ### 3. How to customize Oradew commands in VS Code?
 
@@ -32,7 +32,7 @@ You can manually edit `"package.input"` afterwards, if you wish to reorder or ad
 
 - You should edit parameters to suit your needs. First rename `label` property to a new name that will be used as a reference for your new task.
 
-In this example, we replace `${selectedText}` substitution variable to make an input prompt dialog. See: [Tasks: Input variables](https://code.visualstudio.com/docs/editor/variables-reference#_input-variables)
+In this example, we replace `${selectedText}` substitution variable to make an input prompt dialog. See: [Tasks: Input variables](https://code.visualstudio.com/docs/editor/variables-reference#_input-variables) for more information.
 
 ```json
 "tasks": [
@@ -61,13 +61,13 @@ In this example, we replace `${selectedText}` substitution variable to make an i
   ]
 ```
 
-- Run newly created task with `Tasks: Run task` and then type task label: `oradew: import object from Input prompt`.
+- Run newly created task with `Tasks: Run task` command and type `oradew: import object from Input prompt`.
 
-### 4. How to customize Source structure?
+### 4. How to customize Source file structure?
 
-Use `source.pattern` confuguration to define a different source structure.
+Use `source.pattern` confuguration to define a different source structure. Source files are mapped to object type directories by default.
 
-Let's say we need only packages, functions, procedures and views in our project. `{schema-name}` variable can be ommited from path pattern as we will have a single-schema project. We group objects into 3 directories: `packages`, `views` and `procedures`, in this example:
+Let's say we need only packages, functions, procedures and views in our project. `{schema-name}` variable can be ommited from path pattern because we will have a single-schema project. We group objects into 3 directories: `packages`, `views` and `procedures`, in this example:
 
 ```json
 "source.pattern": {
