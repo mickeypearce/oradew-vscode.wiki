@@ -26,6 +26,14 @@ The `--file` parameter is actually a [glob](https://gulpjs.com/docs/en/getting-s
 
 You can manually edit `"package.input"` afterwards, if you wish to reorder or add additional paths, and then run `package` command again to get the desired output script.
 
+- To add yet another commit but not replace entire `"package.input"` configuration use `--append` parameter:
+
+```bash
+> oradew package --commit 1c78419c0d10fee38fd7d --append
+```
+
+This will add only changed paths from desired commit that are not already included in the current configuration.
+
 ### 3. How to customize Oradew commands in VS Code?
 
 - You can customize commands by configuring `oradew` tasks. First run VS Code command `Tasks: Configure Task` and choose `oradew` task to configure. For example, select: `oradew: import--object`, it will create a new entry in `tasks.json` with default task-command parameters.
