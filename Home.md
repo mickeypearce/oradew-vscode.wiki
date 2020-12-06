@@ -1,6 +1,7 @@
 ## Welcome to the oradew-vscode how-to!
 
 ### Table of contents
+
 - [1. How to add DB objects from another schema to existing project?](#1)
 - [2. How to make a deployment script from files changed by specific commit(s)?](#2)
 - [3. How to customize Oradew commands in VS Code?](#3)
@@ -127,15 +128,24 @@ begin
   return DBMS_METADATA.get_ddl(object_type, name, schema);
 end;
 ```
+
 and then add a property with `"import.getDdlFunction": "my_get_ddl"` to your oradew project (`oradewrc.json`).
 
 <div id='6'/>
 
 ### 6. How to change character set in which commands that use Oracle DB CLI executes?
 
-Command like `Oradew: Run Current File As Script` or `Oradew: Deploy` uses Oracle DB CLI to execute. CLI executable path can be configured with `"oradew.cliExecutable"` setting. It is set to `sql` by default (`SQLcl`) but can be changed to `sqlplus`.
+Commands `Oradew: Run Current File As Script` and `Oradew: Deploy` use Oracle DB CLI to execute. CLI executable path can be configured with `"oradew.cliExecutable"` setting. It is set to `sql` by default (`SQLcl`) but can be changed to `sqlplus`, for example.
 
-To pass additional parameters to DB CLI you can create a bat script. For example, create a `sql.bat` file with content:
+You can write a custom command with setting `"oradew.cliCommand"`, to pass additional parameters to DB CLI:
+
+```json
+"oradew.cliCommand": "chcp 1250 && exit | \"${cliExec}\" -S ${connString} @\"${filename}\""
+```
+
+Here we added `chcp 1250` to change the code page before executing. Template literals `${cliExec}`,`${connString}` and `${filename}` are substituted on the fly.
+
+Another option would be to create an intermediate bat script; a `sql.bat` file with content:
 
 ```bat
 chcp 1252
@@ -143,4 +153,4 @@ set NLS_LANG=.WE8MSWIN1252
 sqlplus %*
 ```
 
-and then set `"oradew.cliExecutable": "sql.bat"` to change character set in which DB CLI, in this case `sqlplus` executes files.
+and then set `"oradew.cliExecutable": "sql.bat"` to execute.
